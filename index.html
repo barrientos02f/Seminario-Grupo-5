@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafío Estadístico: Tamaño de Muestra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col items-center justify-center min-h-screen p-6">
+  <div id="game" class="bg-white shadow-xl rounded-2xl p-8 max-w-2xl w-full text-center">
+    <h1 class="text-3xl font-bold mb-6 text-blue-700">🎮 Desafío Estadístico: Tamaño de Muestra</h1>
+
+    <!-- Introducción -->
+    <div id="intro">
+      <p class="mb-4">Pon a prueba tus conocimientos sobre muestreo y cálculo del tamaño de muestra. ¡Responde correctamente, gana puntos y demuestra tu dominio!</p>
+      <button id="startBtn" class="bg-blue-600 text-white px-6 py-2 rounded-xl hover:bg-blue-700">Comenzar</button>
+    </div>
+
+    <!-- Cuestionario -->
+    <div id="quiz" class="hidden">
+      <h2 id="question" class="text-xl font-semibold mb-4"></h2>
+      <div id="options" class="space-y-2 mb-4"></div>
+      <button id="nextBtn" class="hidden bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700">Siguiente</button>
+      <p id="feedbackQuiz" class="mt-2 font-semibold"></p>
+    </div>
+
+    <!-- Ejercicios prácticos -->
+    <div id="practice" class="hidden">
+      <h2 class="text-2xl font-semibold mb-4 text-blue-700">🧮 Ejercicios Prácticos de Tamaño de Muestra</h2>
+      <p class="mb-4">Usa la fórmula: n = (Z² * p * q * N) / (E² * (N - 1) + Z² * p * q)</p>
+
+      <!-- Ejercicio 1 -->
+      <div class="bg-gray-100 p-4 rounded-xl mb-4">
+        <h3 class="font-semibold mb-2">1️⃣ Cálculo básico</h3>
+        <p class="text-sm mb-2">N=2000, p=0.5, Z=1.96, E=0.05</p>
+        <input id="respuesta1" type="number" placeholder="Tu respuesta (n)" class="p-2 border rounded w-full mb-2">
+        <button onclick="checkSampleAnswer(1, 2000, 0.5, 1.96, 0.05)" class="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700">Comprobar</button>
+        <p id="feedback1" class="mt-2 font-semibold"></p>
+      </div>
+
+      <!-- Ejercicio 2 -->
+      <div class="bg-gray-100 p-4 rounded-xl mb-4">
+        <h3 class="font-semibold mb-2">2️⃣ Muestra mediana</h3>
+        <p class="text-sm mb-2">N=5000, p=0.6, Z=1.96, E=0.04</p>
+        <input id="respuesta2" type="number" placeholder="Tu respuesta (n)" class="p-2 border rounded w-full mb-2">
+        <button onclick="checkSampleAnswer(2, 5000, 0.6, 1.96, 0.04)" class="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700">Comprobar</button>
+        <p id="feedback2" class="mt-2 font-semibold"></p>
+      </div>
+
+      <!-- Ejercicio 3 -->
+      <div class="bg-gray-100 p-4 rounded-xl mb-4">
+        <h3 class="font-semibold mb-2">3️⃣ Muestra pequeña</h3>
+        <p class="text-sm mb-2">N=800, p=0.4, Z=1.64, E=0.06</p>
+        <input id="respuesta3" type="number" placeholder="Tu respuesta (n)" class="p-2 border rounded w-full mb-2">
+        <button onclick="checkSampleAnswer(3, 800, 0.4, 1.64, 0.06)" class="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700">Comprobar</button>
+        <p id="feedback3" class="mt-2 font-semibold"></p>
+      </div>
+
+      <!-- Ejercicio 4 -->
+      <div class="bg-gray-100 p-4 rounded-xl mb-6">
+        <h3 class="font-semibold mb-2">4️⃣ Muestra grande</h3>
+        <p class="text-sm mb-2">N=10000, p=0.5, Z=2.33, E=0.03</p>
+        <input id="respuesta4" type="number" placeholder="Tu respuesta (n)" class="p-2 border rounded w-full mb-2">
+        <button onclick="checkSampleAnswer(4, 10000, 0.5, 2.33, 0.03)" class="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700">Comprobar</button>
+        <p id="feedback4" class="mt-2 font-semibold"></p>
+      </div>
+
+      <button id="finishBtn" class="bg-blue-600 text-white px-6 py-2 rounded-xl hover:bg-blue-700">Finalizar</button>
+    </div>
+
+    <!-- Resultados -->
+    <div id="result" class="hidden">
+      <h2 class="text-2xl font-bold mb-4">Resultados Finales</h2>
+      <p id="score" class="text-lg mb-4"></p>
+      <a id="shareLink" href="#" target="_blank" class="text-blue-600 underline mb-4 block">Compartir este juego</a>
+      <button id="restartBtn" class="bg-blue-600 text-white px-6 py-2 rounded-xl hover:bg-blue-700">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const startBtn = document.getElementById("startBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const finishBtn = document.getElementById("finishBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      startBtn.addEventListener("click", startGame);
+      nextBtn.addEventListener("click", nextQuestion);
+      finishBtn.addEventListener("click", endGame);
+      restartBtn.addEventListener("click", restartGame);
+
+      const questions = [
+        {
+          question: '¿Qué representa el tamaño de muestra en una investigación?',
+          options: [
+            'La cantidad total de individuos en la población',
+            'El número de sujetos seleccionados para el estudio',
+            'El margen de error permitido'
+          ],
+          answer: 1
+        },
+        {
+          question: 'Si el nivel de confianza aumenta, ¿qué ocurre normalmente con el tamaño de muestra requerido?',
+          options: [
+            'Disminuye',
+            'Permanece igual',
+            'Aumenta'
+          ],
+          answer: 2
+        },
+        {
+          question: '¿Qué sucede con el tamaño de muestra si el error máximo permitido (E) se reduce?',
+          options: [
+            'El tamaño de muestra aumenta',
+            'El tamaño de muestra disminuye',
+            'No afecta el tamaño'
+          ],
+          answer: 0
+        },
+        {
+          question: '¿Qué parámetro se utiliza para representar el nivel de confianza en la fórmula del tamaño de muestra?',
+          options: [
+            'E',
+            'Z',
+            'p'
+          ],
+          answer: 1
+        },
+        {
+          question: '¿Qué sucede si se desconoce la proporción esperada (p)?',
+          options: [
+            'Se usa p = 0.5 como valor máximo de variabilidad',
+            'No se puede calcular la muestra',
+            'Se elige p = 0.1'
+          ],
+          answer: 0
+        }
+      ];
+
+      let current = 0;
+      let score = 0;
+
+      function startGame() {
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('quiz').classList.remove('hidden');
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[current];
+        document.getElementById('question').textContent = q.question;
+        const optionsDiv = document.getElementById('options');
+        const feedback = document.getElementById('feedbackQuiz');
+        feedback.textContent = '';
+        optionsDiv.innerHTML = '';
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.textContent = opt;
+          btn.className = 'block w-full bg-gray-200 px-4 py-2 rounded-lg hover:bg-blue-100';
+          btn.onclick = () => selectAnswer(i);
+          optionsDiv.appendChild(btn);
+        });
+        nextBtn.classList.add('hidden');
+      }
+
+      function selectAnswer(selected) {
+        const q = questions[current];
+        const feedback = document.getElementById('feedbackQuiz');
+        const options = document.querySelectorAll('#options button');
+        options.forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === q.answer) btn.classList.add('bg-green-400');
+          else if (i === selected && i !== q.answer) btn.classList.add('bg-red-400');
+        });
+        if (selected === q.answer) {
+          score += 10;
+          feedback.textContent = '✅ Correcto (+10 puntos)';
+          feedback.classList.add('text-green-600');
+        } else {
+          feedback.textContent = '❌ Incorrecto';
+          feedback.classList.add('text-red-600');
+        }
+        nextBtn.classList.remove('hidden');
+      }
+
+      function nextQuestion() {
+        current++;
+        if (current < questions.length) {
+          showQuestion();
+        } else {
+          document.getElementById('quiz').classList.add('hidden');
+          document.getElementById('practice').classList.remove('hidden');
+        }
+      }
+
+      window.checkSampleAnswer = function(num, N, p, Z, E) {
+        const q = 1 - p;
+        const respuesta = parseFloat(document.getElementById('respuesta' + num).value);
+        const feedback = document.getElementById('feedback' + num);
+        if (isNaN(respuesta)) return alert('Completa tu respuesta.');
+        const n = (Z ** 2 * p * q * N) / ((E ** 2 * (N - 1)) + (Z ** 2 * p * q));
+        const nCalc = Math.round(n);
+        const diff = Math.abs(respuesta - nCalc);
+        if (diff <= 10) {
+          feedback.textContent = `✅ Correcto (+15 puntos). Valor teórico: ${nCalc}`;
+          feedback.classList.add('text-green-600');
+          score += 15;
+        } else {
+          feedback.textContent = `❌ Incorrecto. Valor teórico: ${nCalc}`;
+          feedback.classList.add('text-red-600');
+        }
+      };
+
+      function endGame() {
+        document.getElementById('practice').classList.add('hidden');
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('score').textContent = `Puntuación final: ${score} puntos`;
+        const url = encodeURIComponent(window.location.href);
+        document.getElementById('shareLink').href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+      }
+
+      function restartGame() {
+        current = 0;
+        score = 0;
+        document.getElementById('result').classList.add('hidden');
+        document.getElementById('intro').classList.remove('hidden');
+      }
+
+    });
+  </script>
+</body>
+</html>
